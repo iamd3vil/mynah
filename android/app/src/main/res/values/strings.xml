@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Mynah</string>
+    <string name="accessibility_description">Mynah uses the accessibility shortcut to start offline dictation. It reads the focused editable field and inserts your transcript when you tap Stop. It does not send messages, read passwords, or upload recordings or field text. Enable its shortcut in accessibility settings after enabling the service.</string>
+</resources>

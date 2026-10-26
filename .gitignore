@@ -1,2 +1,8 @@
 /target
 __pycache__/
+/android/.gradle/
+/android/.kotlin/
+/android/.native/
+/android/local.properties
+/android/**/build/
+/android/**/.cxx/

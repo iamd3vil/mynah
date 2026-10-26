@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.22)
+project(mynah LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
+set(TRANSCRIBE_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(TRANSCRIBE_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(TRANSCRIBE_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(TRANSCRIBE_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(TRANSCRIBE_USE_SYSTEM_BLAS OFF CACHE BOOL "" FORCE)
+set(TRANSCRIBE_USE_OPENMP OFF CACHE BOOL "" FORCE)
+set(TRANSCRIBE_VULKAN OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+# Baseline ARMv8 works on all arm64 phones. Do not require dotprod or i8mm.
+set(GGML_CPU_ARM_ARCH armv8-a CACHE STRING "" FORCE)
+
+if(NOT EXISTS "${TRANSCRIBE_SOURCE_DIR}/include/transcribe.h")
+    message(FATAL_ERROR "Run python3 android/prepare_native.py first")
+endif()
+add_subdirectory("${TRANSCRIBE_SOURCE_DIR}" transcribe)
+# Upstream 0.4.1 uses CMAKE_SOURCE_DIR for its public include path.
+target_include_directories(transcribe PUBLIC "${TRANSCRIBE_SOURCE_DIR}/include")
+add_library(mynah SHARED jni.cpp)
+target_include_directories(mynah PRIVATE "${TRANSCRIBE_SOURCE_DIR}/include")
+target_link_libraries(mynah PRIVATE transcribe log)
+target_link_options(mynah PRIVATE "-Wl,-z,max-page-size=16384")
