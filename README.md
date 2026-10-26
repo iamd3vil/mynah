@@ -11,6 +11,10 @@ terminals included.
 
 Named after the mynah bird, which mimics human speech.
 
+An experimental [Kotlin Android app](android/README.md) lives in `android/`.
+It uses an accessibility shortcut and a Stop/Cancel overlay, without replacing
+your keyboard. The KDE service remains independent.
+
 ## How it works
 
 - **Transcription**: [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)
