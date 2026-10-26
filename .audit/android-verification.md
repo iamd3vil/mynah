@@ -2,6 +2,8 @@
 
 Branch: `feature/android-app`.
 
+This report records the initial prototype verification. Later phone testing and the empty-field fix are recorded in [android-target-fix.md](android-target-fix.md).
+
 ## Result
 
 The Kotlin app and native engine build for arm64 Android. Seven integration checks pass on an Android 15 API 35 x86_64 emulator. The Rust desktop sources and dependency files are unchanged.

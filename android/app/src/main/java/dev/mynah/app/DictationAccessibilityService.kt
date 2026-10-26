@@ -122,7 +122,14 @@ class DictationAccessibilityService : AccessibilityService() {
                 content.getSpans(0, content.length, CharacterStyle::class.java).isNotEmpty() ||
                 content.getSpans(0, content.length, ParagraphStyle::class.java).isNotEmpty())) return null
         val text = if (node.isShowingHintText) "" else content?.toString().orEmpty()
-        return EditSnapshot(text, node.textSelectionStart, node.textSelectionEnd)
+        val start = node.textSelectionStart
+        val end = node.textSelectionEnd
+        // Empty editors can expose a hint but no selection until the first edit.
+        return if (text.isEmpty() && start == -1 && end == -1) {
+            EditSnapshot(text, 0, 0)
+        } else {
+            EditSnapshot(text, start, end)
+        }
     }
 
     private fun showOverlay(state: DictationState) {

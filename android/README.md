@@ -60,12 +60,13 @@ The script rejects physical-device serials because it changes accessibility sett
 
 ## Check a real phone
 
-The arm64 native library in the phone APK has been compiled but has not run yet. Native inference ran only on the x86_64 emulator. Emulator results do not establish ARM inference speed, memory use, OEM shortcut behavior, or microphone quality. The complete Stop → live-audio transcription → insertion path is not yet verified on a physical phone. Before relying on the app:
+Whisper tiny recording, Stop, and insertion have now been confirmed by the user on a Samsung arm64 phone after fixing empty-field selection handling. Phone speed and memory use have not been measured. Parakeet and Cohere still need device validation. Before relying on the app:
 
 - Test the shortcut from another app, with microphone permission both granted and denied.
 - Confirm the start panel returns to the original app and overlay taps do not move the text cursor.
 - Record a sentence, tap Stop, and verify insertion at the cursor and replacement of a selection.
 - Move the cursor, edit the text, switch fields, or change apps while recording. Verify no unintended field is overwritten.
+- Try an empty field with a placeholder. An editor can expose cursor offsets of `-1, -1` until its first edit. Mynah treats that as position zero only for empty fields. It still refuses unknown cursor offsets for nonempty text.
 - Tap Cancel during recording and inference. Verify no late result is inserted. During inference, cancellation discards the result but the CPU job finishes before another model operation can start.
 - Try a password field. Mynah must refuse to capture it.
 - Disable the accessibility service during a recording. Verify the recording ends.
