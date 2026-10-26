@@ -4,6 +4,8 @@ import android.app.UiAutomation
 import android.content.Intent
 import android.text.InputType
 import android.view.ViewGroup
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -94,6 +96,44 @@ class DeviceTest {
         }
         idle()
         instrumentation.runOnMainSync { assertFalse(service.captureTarget()) }
+    }
+
+    @Test fun insertsIntoAnEmptyHintFieldWithoutAnExposedCursor() {
+        val service = service()
+        instrumentation.runOnMainSync {
+            field.setText("")
+            field.accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.setTextSelection(-1, -1)
+                }
+            }
+        }
+        idle()
+        instrumentation.runOnMainSync {
+            assertTrue("Empty hint fields can report no cursor on Samsung", service.captureTarget())
+            assertTrue(service.insert("dictated text"))
+            assertEquals("dictated text", field.text.toString())
+            assertEquals(13, field.selectionStart)
+        }
+    }
+
+    @Test fun refusesNonemptyFieldsWithoutAnExposedCursor() {
+        val service = service()
+        instrumentation.runOnMainSync {
+            field.accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.setTextSelection(-1, -1)
+                }
+            }
+        }
+        idle()
+        instrumentation.runOnMainSync {
+            assertFalse(service.captureTarget())
+            assertFalse(service.insert("must not overwrite"))
+            assertEquals("hello world", field.text.toString())
+        }
     }
 
     private fun service(): DictationAccessibilityService = DictationAccessibilityService.instance

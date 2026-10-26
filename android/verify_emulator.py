@@ -17,6 +17,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--model-smoke", action="store_true", help="Download Whisper tiny and transcribe a public sample")
+    parser.add_argument("--report", type=Path, default=ROOT.parent / ".audit/android-emulator.log")
     args = parser.parse_args()
     if not args.serial.startswith("emulator-"):
         parser.error("Use a dedicated emulator. This test enables the Mynah accessibility service.")
@@ -30,6 +31,8 @@ def main():
     abi = run(adb + ["shell", "getprop", "ro.product.cpu.abi"], capture_output=True).stdout.strip()
     if abi not in ("x86_64", "arm64-v8a"):
         parser.error(f"Unsupported emulator ABI: {abi}")
+    run(adb + ["shell", "input", "keyevent", "KEYCODE_WAKEUP"])
+    run(adb + ["shell", "wm", "dismiss-keyguard"])
     run([str(ROOT / "gradlew"), f"-PmynahAbi={abi}", "assembleDebug", "assembleDebugAndroidTest", "--console=plain"])
     run(adb + ["install", "-r", str(ROOT / "app/build/outputs/apk/debug/app-debug.apk")])
     run(adb + ["install", "-r", str(ROOT / "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk")])
@@ -41,6 +44,8 @@ def main():
             "refusesAnEditorWhoseCursorMoved",
             "refusesPasswordFields",
             "refusesRichTextInsteadOfStrippingItsFormatting",
+            "insertsIntoAnEmptyHintFieldWithoutAnExposedCursor",
+            "refusesNonemptyFieldsWithoutAnExposedCursor",
         )
     }
     if args.model_smoke:
@@ -87,7 +92,7 @@ def main():
         if process.wait() != 0:
             raise RuntimeError("Android instrumentation command failed")
     output = "".join(lines)
-    report = ROOT.parent / ".audit/android-emulator.log"
+    report = args.report
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("Android integration test output\n" + output)
     if required - passed or "FAILURES" in output or "INSTRUMENTATION_FAILED" in output:

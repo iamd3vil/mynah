@@ -1,0 +1,5 @@
+Connected Samsung phone, installed original app plus metadata-only diagnostics.
+Mynah's own editor after typing plain test text: Listening overlay appears.
+User invokes Mynah on the original failing empty editor:
+D/MynahTarget: Invalid selection -1..-1; hint=true
+No field contents or audio were logged.
