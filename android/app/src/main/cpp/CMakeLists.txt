@@ -19,7 +19,7 @@ if(NOT EXISTS "${TRANSCRIBE_SOURCE_DIR}/include/transcribe.h")
     message(FATAL_ERROR "Run python3 android/prepare_native.py first")
 endif()
 add_subdirectory("${TRANSCRIBE_SOURCE_DIR}" transcribe)
-# Upstream 0.4.1 uses CMAKE_SOURCE_DIR for its public include path.
+# Upstream resolves its public includes against the top-level project.
 target_include_directories(transcribe PUBLIC "${TRANSCRIBE_SOURCE_DIR}/include")
 add_library(mynah SHARED jni.cpp)
 target_include_directories(mynah PRIVATE "${TRANSCRIBE_SOURCE_DIR}/include")

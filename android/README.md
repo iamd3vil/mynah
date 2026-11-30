@@ -1,6 +1,6 @@
 # Run Mynah on Android
 
-This prototype is a Kotlin app, not a keyboard. It uses transcribe.cpp 0.4.1 through a small C++ JNI bridge. The Rust KDE service builds as before.
+The Kotlin app uses transcribe.cpp 0.5.2 through a C++ JNI bridge.
 
 ## Build an APK
 
@@ -86,6 +86,6 @@ Large models can exceed a phone's available memory. Cohere is offered for experi
 
 `StartDictationActivity` is deliberately visible while starting the microphone foreground service. An overlay by itself is not a reliable exemption from Android's microphone start restrictions. See [Android's foreground-service start restrictions](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start).
 
-The native CMake build supplies an explicit include directory because transcribe.cpp 0.4.1 resolves its public includes against the top-level project. Do not patch the downloaded source directory to fix builds.
+The native CMake build supplies an explicit include directory because transcribe.cpp resolves its public includes against the top-level project. Do not patch the downloaded source directory to fix builds.
 
 Accessibility access is broad even though this app limits its use to dictation. Review Google Play's current accessibility policy before distribution. The app does not declare itself an accessibility tool to bypass protected-field restrictions. Model licenses are separate from the engine's license.

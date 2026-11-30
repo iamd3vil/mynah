@@ -7,7 +7,7 @@ val prepareNative by tasks.registering(Exec::class) {
     workingDir(rootDir)
     commandLine("python3", "prepare_native.py")
     inputs.file(rootProject.file("prepare_native.py"))
-    outputs.dir(rootProject.file(".native/transcribe-cpp-sys-0.4.1"))
+    outputs.dir(rootProject.file(".native/transcribe-cpp-sys-0.5.2"))
     outputs.dir(layout.buildDirectory.dir("generated/nativeNotices"))
 }
 
@@ -29,7 +29,7 @@ android {
                 arguments += listOf(
                     "-DANDROID_STL=c++_static",
                     "-DCMAKE_BUILD_TYPE=Release",
-                    "-DTRANSCRIBE_SOURCE_DIR=${rootDir}/.native/transcribe-cpp-sys-0.4.1",
+                    "-DTRANSCRIBE_SOURCE_DIR=${rootDir}/.native/transcribe-cpp-sys-0.5.2",
                 )
                 targets += "mynah"
             }
