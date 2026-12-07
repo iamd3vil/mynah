@@ -8,8 +8,8 @@ import tarfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent
-PACKAGE = "transcribe-cpp-sys-0.5.2"
-SHA256 = "b6d94c272d5610ec0cc79ada0ad4c18ec7d265196eedd8f811781bb101e8dc7b"
+PACKAGE = "transcribe-cpp-sys-0.6.0"
+SHA256 = "7f20aca77f01e07a7080ee850286b03518e65514b7478348287d2c7a7c69473e"
 SOURCE = ROOT / ".native" / PACKAGE
 
 

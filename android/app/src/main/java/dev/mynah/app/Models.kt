@@ -25,15 +25,18 @@ object ModelCatalog {
         ModelSpec("parakeet", "Parakeet Ultra", "parakeet-ultra-Q8_0.gguf",
             "handy-computer/parakeet-ultra-gguf", "a1539be1b849ea7463b88343e5277b373d0c4ea9",
             740363168, "007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59"),
+        ModelSpec("cohere-nano", "Cohere 2 Nano", "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+            "handy-computer/cohere-transcribe-2.0-nano-gguf", "e964315c3683c5c767418452ccce0819f455ac11",
+            334728224, "96685bb54510d43e6cd7c729d02931a232466721cc4de3cec5d5d4f3438bcf81"),
         ModelSpec("tiny", "Whisper tiny English · quick test", "ggml-tiny.en.bin",
             "ggerganov/whisper.cpp", "5359861c739e955e79d9a303bcbc70fb988958b1",
             77704715, "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f"),
         ModelSpec("whisper", "Whisper large-v3-turbo", "ggml-large-v3-turbo-q5_0.bin",
             "ggerganov/whisper.cpp", "5359861c739e955e79d9a303bcbc70fb988958b1",
             574041195, "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"),
-        ModelSpec("cohere", "Cohere · high memory use", "cohere-transcribe-03-2026-Q4_K_M.gguf",
-            "handy-computer/cohere-transcribe-03-2026-gguf", "7353b6040bdc1be9e5a3823d99d5fe12afe88264",
-            1558162944, "0ea56826d8bd5d74b7143a4a04e022dc1bb75452cfae49d98b6acb0c1d16a1fb"),
+        ModelSpec("cohere", "Cohere 2 · high memory use", "cohere-transcribe-2.0-Q4_K_M.gguf",
+            "handy-computer/cohere-transcribe-2.0-gguf", "c5ee570b152bafdede71a08da15a10526d889209",
+            1404711296, "27ce7f9d9a69bf00353e8d69a17a4a79f070fad993a3e836ab76514589da8890"),
     )
 }
 

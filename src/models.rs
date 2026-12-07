@@ -27,11 +27,18 @@ pub const MODELS: &[ModelInfo] = &[
         about: "fast, 25 European languages",
     },
     ModelInfo {
+        name: "cohere-nano",
+        file: "cohere-transcribe-2.0-nano-Q8_0.gguf",
+        url: "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/main/cohere-transcribe-2.0-nano-Q8_0.gguf",
+        size: "528 MB",
+        about: "Cohere Transcribe 2 Nano (456M), fast, 14 languages",
+    },
+    ModelInfo {
         name: "cohere",
-        file: "cohere-transcribe-03-2026-Q4_K_M.gguf",
-        url: "https://huggingface.co/handy-computer/cohere-transcribe-03-2026-gguf/resolve/main/cohere-transcribe-03-2026-Q4_K_M.gguf",
-        size: "1.6 GB",
-        about: "most accurate, ~3x slower than parakeet, 14 languages",
+        file: "cohere-transcribe-2.0-Q4_K_M.gguf",
+        url: "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/main/cohere-transcribe-2.0-Q4_K_M.gguf",
+        size: "1.4 GB",
+        about: "Cohere Transcribe 2 (2B), most accurate, 14 languages",
     },
     ModelInfo {
         name: "whisper",
@@ -120,7 +127,7 @@ fn pick() -> Result<Vec<&'static ModelInfo>> {
     for (i, m) in MODELS.iter().enumerate() {
         let have = if m.path().exists() { "✓" } else { " " };
         println!(
-            "  {have} {}) {:<10} {:>7}  {}",
+            "  {have} {}) {:<12} {:>7}  {}",
             i + 1,
             m.name,
             m.size,
@@ -195,7 +202,8 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         assert_eq!(names("\n"), ["parakeet"]);
-        assert_eq!(names("2, 4 2"), ["cohere", "streaming"]);
+        assert_eq!(names("2, 5 2"), ["cohere-nano", "streaming"]);
+        assert_eq!(names("cohere 1"), ["cohere", "parakeet"]);
         assert_eq!(names("whisper 1"), ["whisper", "parakeet"]);
         assert!(parse_picks("0").is_err());
         assert!(parse_picks("9").is_err());

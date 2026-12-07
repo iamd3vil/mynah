@@ -1,6 +1,6 @@
 # Run Mynah on Android
 
-The Kotlin app uses transcribe.cpp 0.5.2 through a C++ JNI bridge.
+The Kotlin app uses transcribe.cpp 0.6.0 through a C++ JNI bridge.
 
 ## Build an APK
 
@@ -78,7 +78,7 @@ Recording uses 16 kHz mono PCM and stops after 60 seconds. Inference uses the CP
 
 The app stores downloaded models and the selected-model preference in private app storage. It keeps audio and the last transcript in memory, without a recording history. Backups and device transfers exclude app data. Network requests fetch model files only. No analytics or cloud transcription is included.
 
-Large models can exceed a phone's available memory. Cohere is offered for experimentation, not as a measured phone recommendation. Android can reclaim the app and its loaded model at any time.
+Large models such as Cohere 2 (2B) can exceed a phone's available memory. Cohere 2 Nano (335 MB) is much smaller, though both still need device validation. Android can reclaim the app and its loaded model at any time.
 
 ## Maintainer notes
 

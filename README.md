@@ -5,7 +5,7 @@
 # mynah
 
 Voice-to-text daemon for KDE Plasma on Wayland. Press a hotkey, speak, press it
-again — mynah transcribes locally (Parakeet Ultra or Cohere Transcribe,
+again — mynah transcribes locally (Parakeet Ultra or Cohere Transcribe 2,
 GPU-accelerated via Vulkan) and types the result into whatever has focus,
 terminals included.
 
@@ -20,9 +20,9 @@ your keyboard. The KDE service remains independent.
 - **Transcription**: [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)
   (unified ggml inference engine, Vulkan GPU offload) via the
   [`transcribe-cpp`](https://crates.io/crates/transcribe-cpp) crate, fully
-  offline. Engines: Parakeet Ultra (fast), Cohere Transcribe (most accurate)
-  or Whisper large-v3-turbo; optional live streaming with
-  parakeet-unified-en.
+  offline. Engines: Parakeet Ultra (fast), Cohere Transcribe 2 Nano (456M, fast
+  with clean dictation), Cohere Transcribe 2 (2B, most accurate) or Whisper
+  large-v3-turbo; optional live streaming with parakeet-unified-en.
 - **Typing**: a uinput virtual keyboard — raw keystrokes, so it works in every
   app (no clipboard, no Ctrl+V). US layout; typographic characters are
   normalized to ASCII.
@@ -42,7 +42,7 @@ NVIDIA, standard on desktops) and curl.
 curl -fL https://github.com/iamd3vil/mynah/releases/latest/download/mynah-x86_64-linux.tar.gz | tar xz
 install -Dm755 mynah-x86_64-linux/mynah ~/.local/bin/mynah
 
-# 2. Pick and download models (or name them: mynah download parakeet cohere).
+# 2. Pick and download models (or name them: mynah download parakeet cohere-nano cohere).
 #    If /dev/uinput isn't writable it also prints the one-time udev rule
 #    that lets mynah type.
 mynah download
@@ -101,10 +101,11 @@ Left-clicking the tray icon also toggles.
 
 Environment variables (set in the systemd unit if needed):
 
-- `MYNAH_ENGINE` — `parakeet` (Parakeet Ultra), `cohere` (Cohere Transcribe
-  2B, most accurate, ~3x slower), or `whisper` (large-v3-turbo; slower and
-  less accurate than cohere, but biased by `vocabulary.txt`). Unset: the first
-  of those that's downloaded (`mynah download`). See [Benchmarks](#benchmarks).
+- `MYNAH_ENGINE` — `parakeet` (Parakeet Ultra), `cohere-nano` (Cohere Transcribe
+  2 Nano 456M, fast, 14 languages), `cohere` (Cohere Transcribe 2 2B, most
+  accurate, ~3x slower), or `whisper` (large-v3-turbo; slower and less accurate,
+  but biased by `vocabulary.txt`). Unset: the first of those that's downloaded
+  (`mynah download`). See [Benchmarks](#benchmarks).
 - `MYNAH_MODEL` — override the model path entirely (any gguf transcribe.cpp
   supports; whisper.cpp `.bin` files also load).
 - `MYNAH_STREAM=1` — live streaming: text is typed *while you speak* (stable
@@ -114,6 +115,9 @@ Environment variables (set in the systemd unit if needed):
   sparser. Test throughput with `mynah stream-file <wav>`.
 - `MYNAH_LANG` — transcription language hint (default `en`; matched to the
   model's language list, so locale models like nemotron get `en-US`)
+- `MYNAH_STYLE` — `clean` (default, strips fillers, repetitions, and false
+  starts) or `verbatim` for models that support transcript styles (Cohere
+  Transcribe 2 / Nano). Ignored by other models.
 - `MYNAH_SOUNDS` — set to `0`, `false`, or `off` to disable the brief start and
   stop recording tones (enabled by default)
 - `RUST_LOG` — log level (default `info`); `journalctl --user -u mynah` to read.
@@ -160,13 +164,19 @@ runs higher than leaderboard figures. RTFx = audio seconds per second.
 | parakeet-unified-en Q8          | 5.47      | 8.71  | 13.64      | 3.49        | 7.40  | 57   |
 | granite-speech-5.0-470m Q8 ¹    | 7.15      | 20.71 | 13.51      | 5.19        | 10.83 | 57   |
 | whisper-large-v3-turbo q5       | 9.83      | 13.29 | 12.45      | 3.49        | 9.25  | 5    |
-| **cohere-transcribe** Q4_K_M    | 5.92      | 8.00  | 10.07      | 2.30        | 6.21  | 20   |
+| **cohere-transcribe-2.0-nano** Q8 ² | 8.72  | 8.29  | 9.40       | 2.69        | 6.98  | 63   |
+| **cohere-transcribe-2.0** Q4_K_M ²  | 8.49  | 8.57  | 8.87       | 2.30        | 6.74  | 23   |
+| cohere-transcribe-03-2026 Q4_K_M    | 5.92  | 8.00  | 10.07      | 2.30        | 6.21  | 20   |
 | granite-speech-4.1-2b-nar Q4 ¹  | 4.58      | 6.86  | 9.67       | 3.09        | 5.76  | 11   |
 | granite-speech-4.1-2b Q4 ¹      | 5.92      | 7.57  | 9.54       | 3.39        | 6.32  | 5    |
 | qwen3-asr-0.6b Q8               | 7.82      | 10.00 | 12.58      | 5.29        | 8.59  | 12   |
 | qwen3-asr-1.7b Q4_K_M           | 7.49      | 9.57  | 11.13      | 4.59        | 7.88  | 4    |
 
 ¹ Mostly lowercase, little or no punctuation: unsuitable for typing.
+² Measured Dec 2026 on `transcribe.cpp` 0.6.0 with `MYNAH_STYLE=clean` (default);
+  `MYNAH_STYLE=verbatim` scores 6.89% (nano) and 6.65% (2B) overall because AMI
+  references keep disfluencies. VoxPopuli differences vs v1 are mostly US
+  spelling and contractions, which `bench.py` does not normalize.
 
 Streaming (`mynah stream-file`, 25 clips): parakeet-unified-en 9.05% WER,
 p95 feed 140ms; nemotron-3.5-asr-streaming 13.32%, p95 87ms (160ms budget).

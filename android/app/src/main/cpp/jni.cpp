@@ -15,6 +15,7 @@ struct Engine {
     transcribe_model* model = nullptr;
     transcribe_session* session = nullptr;
     std::string language = "en";
+    transcribe_transcript_style transcript_style = TRANSCRIBE_TRANSCRIPT_STYLE_DEFAULT;
     ~Engine() {
         transcribe_session_free(session);
         transcribe_model_free(model);
@@ -62,6 +63,9 @@ Java_dev_mynah_app_NativeSpeech_load(JNIEnv* env, jobject, jstring path) {
                 next->language = caps.languages[i];
             }
         }
+        if (transcribe_model_supports(next->model, TRANSCRIBE_FEATURE_TRANSCRIPT_STYLE)) {
+            next->transcript_style = TRANSCRIBE_TRANSCRIPT_STYLE_CLEAN;
+        }
         transcribe_session_params params;
         transcribe_session_params_init(&params);
         params.n_threads = std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, 4);
@@ -89,6 +93,8 @@ Java_dev_mynah_app_NativeSpeech_transcribe(JNIEnv* env, jobject, jfloatArray inp
         transcribe_run_params params;
         transcribe_run_params_init(&params);
         params.language = engine->language.c_str();
+        params.timestamps = TRANSCRIBE_TIMESTAMPS_NONE;
+        params.transcript_style = engine->transcript_style;
         check(transcribe_run(engine->session, pcm.data(), count, &params));
         const auto* text = transcribe_full_text(engine->session);
         if (!text) throw std::runtime_error("Native engine returned no transcript");

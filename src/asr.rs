@@ -5,7 +5,8 @@
 //! model family, GPU offload via the `vulkan` feature. MYNAH_ENGINE picks the
 //! default model:
 //! - "parakeet" (default): Parakeet Ultra (post-trained TDT 0.6B v3), fast.
-//! - "cohere": Cohere Transcribe 2B, most accurate (~3x parakeet's latency).
+//! - "cohere-nano": Cohere Transcribe 2 Nano (456M), compact multilingual.
+//! - "cohere": Cohere Transcribe 2 (2B), most accurate.
 //! - "whisper": Whisper large-v3-turbo; slower and less accurate than cohere,
 //!   but takes vocabulary.txt terms as a decoding bias.
 //!
@@ -16,7 +17,9 @@ use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
 
 use anyhow::{Context, Result};
-use transcribe_cpp::{Feature, Model, RunOptions, Session, StreamOptions};
+use transcribe_cpp::{
+    Feature, Model, RunOptions, Session, StreamOptions, TimestampKind, TranscriptStyle,
+};
 
 use crate::{Event, models};
 
@@ -43,7 +46,7 @@ fn model_path() -> Result<PathBuf> {
         })
     };
     let model = models::find(&engine).with_context(|| {
-        format!("unknown MYNAH_ENGINE {engine:?} (use parakeet, cohere or whisper)")
+        format!("unknown MYNAH_ENGINE {engine:?} (use parakeet, cohere-nano, cohere or whisper)")
     })?;
     Ok(model.path())
 }
@@ -63,9 +66,25 @@ fn language(supported: &[String]) -> String {
         .unwrap_or(lang)
 }
 
+/// MYNAH_STYLE (default "clean") for models that support Feature::TranscriptStyle
+/// (e.g. Cohere Transcribe 2).
+fn transcript_style() -> Result<TranscriptStyle> {
+    parse_transcript_style(std::env::var("MYNAH_STYLE").ok().as_deref())
+}
+
+fn parse_transcript_style(raw: Option<&str>) -> Result<TranscriptStyle> {
+    match raw.map(str::trim) {
+        None | Some("") => Ok(TranscriptStyle::Clean),
+        Some(v) if v.eq_ignore_ascii_case("clean") => Ok(TranscriptStyle::Clean),
+        Some(v) if v.eq_ignore_ascii_case("verbatim") => Ok(TranscriptStyle::Verbatim),
+        Some(other) => anyhow::bail!("unknown MYNAH_STYLE {other:?} (use clean or verbatim)"),
+    }
+}
+
 struct Asr {
     session: Session,
     language: String,
+    transcript_style: TranscriptStyle,
     vocabulary: crate::vocabulary::Vocabulary,
     /// Model accepts vocabulary terms as a decoding bias (whisper, qwen3-asr).
     vocab_bias: bool,
@@ -73,6 +92,7 @@ struct Asr {
 
 impl Asr {
     fn load() -> Result<Self> {
+        let requested_style = transcript_style()?;
         let path = model_path()?;
         log::info!("loading model {}", path.display());
         anyhow::ensure!(
@@ -93,10 +113,16 @@ impl Asr {
             );
         }
         let vocab_bias = model.supports(Feature::Vocabulary);
+        let transcript_style = if model.supports(Feature::TranscriptStyle) {
+            requested_style
+        } else {
+            TranscriptStyle::Default
+        };
         let session = model.session().context("opening session")?;
         Ok(Self {
             session,
             language: language(&caps.languages),
+            transcript_style,
             vocabulary: crate::vocabulary::Vocabulary::load()?,
             vocab_bias,
         })
@@ -116,6 +142,10 @@ impl Asr {
             // Pinned language (default "en") — auto-detect adds latency and
             // can misfire on short dictation clips.
             language: Some(self.language.clone()),
+            // Mynah only types plain text; skip alignment heads (e.g. cohere_v2's
+            // CTC and word-boundary heads).
+            timestamps: TimestampKind::None,
+            transcript_style: self.transcript_style,
             vocabulary: if self.vocab_bias {
                 self.vocabulary.terms()
             } else {
@@ -398,4 +428,24 @@ fn read_wav_16k_mono(path: &std::path::Path) -> Result<Vec<f32>> {
         pos += 8 + len + (len & 1);
     }
     anyhow::bail!("no data chunk in wav")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{TranscriptStyle, parse_transcript_style};
+
+    #[test]
+    fn parses_transcript_style() {
+        assert_eq!(parse_transcript_style(None).unwrap(), TranscriptStyle::Clean);
+        assert_eq!(parse_transcript_style(Some("")).unwrap(), TranscriptStyle::Clean);
+        assert_eq!(
+            parse_transcript_style(Some("clean")).unwrap(),
+            TranscriptStyle::Clean
+        );
+        assert_eq!(
+            parse_transcript_style(Some(" Verbatim ")).unwrap(),
+            TranscriptStyle::Verbatim
+        );
+        assert!(parse_transcript_style(Some("invalid")).is_err());
+    }
 }
